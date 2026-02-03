@@ -316,18 +316,18 @@ ard_summary.data.frame <- function(data,
   # unnesting results if needed
   if (.is_named_list(x$result, allow_df = TRUE)) {
     if (is.data.frame(x$result)) x$result <- unclass(x$result)
-    dplyr::tibble(
+    vctrs::new_data_frame(vctrs::df_list(
       stat_name = names(x$result),
       stat = unname(x$result),
       warning = list(x$warning),
       error = list(x$error),
       variable = variable
-    )
+    ))
   }
   # if result is not a nested list, return a single row tibble
   else {
     vctrs::new_data_frame(
-      list(
+      df_list(
         stat = list(x$result),
         warning = list(x$warning),
         error = list(x$error),
