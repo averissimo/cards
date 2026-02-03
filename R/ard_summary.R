@@ -316,35 +316,28 @@ ard_summary.data.frame <- function(data,
   # unnesting results if needed
   if (.is_named_list(x$result, allow_df = TRUE)) {
     if (is.data.frame(x$result)) x$result <- unclass(x$result)
-    df_ard <-
-      dplyr::tibble(
-        stat_name = names(x$result),
-        result = unname(x$result),
-        warning = list(x$warning),
-        error = list(x$error)
-      )
+    vctrs::new_data_frame(vctrs::df_list(
+      stat_name = names(x$result),
+      stat = unname(x$result),
+      warning = list(x$warning),
+      error = list(x$error),
+      variable = variable
+    ))
   }
   # if result is not a nested list, return a single row tibble
   else {
-    df_ard <-
-      map(x, list) |>
-      dplyr::as_tibble() |>
-      dplyr::mutate(
-        stat_name =
+    vctrs::new_data_frame(
+      df_list(
+        stat = list(x$result),
+        warning = list(x$warning),
+        error = list(x$error),
         # if the function is a "cards_fn" AND the result is missing, use the provided placeholder stat names
-          case_switch(
-            is_empty(.env$x$result) && is_cards_fn(.env$fun) ~ list(get_cards_fn_stat_names(.env$fun)),
-            .default = .env$fun_name
-          )
-      ) |>
-      tidyr::unnest("stat_name")
+        stat_name = if (is_empty(x$result) && is_cards_fn(fun)) get_cards_fn_stat_names(fun) else fun_name,
+        variable = variable
+      )
+    )
   }
-
-  df_ard |>
-    dplyr::mutate(variable = .env$variable) |>
-    dplyr::rename(stat = "result")
 }
-
 
 #' Convert Nested Lists to Column
 #'

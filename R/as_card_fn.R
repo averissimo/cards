@@ -79,5 +79,5 @@ is_cards_fn <- function(f) {
 #' @export
 get_cards_fn_stat_names <- function(f) {
   check_class(f, "cards_fn")
-  attr(f, "stat_names")
+  attr(f, "stat_names", exact = TRUE)
 }
