@@ -55,12 +55,9 @@
 #' @examples
 #' cards:::.is_named_list(list(a = 1:3))
 .is_named_list <- function(x, allow_df = FALSE) {
-  if (isFALSE(allow_df)) {
-    return(is.list(x) && is_named(x) && !is.data.frame(x))
-  }
-  if (isTRUE(allow_df)) {
-    return(is.list(x) && is_named(x))
-  }
+  if (!is.list(x) || !rlang::is_named(x)) return(FALSE)
+  if (isFALSE(allow_df)) return(!is.data.frame(x))
+  TRUE
 }
 
 #' A list_flatten()-like Function

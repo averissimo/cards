@@ -95,8 +95,8 @@ eval_capture_conditions <- function(expr, data = NULL, env = caller_env()) {
   )
 
   # return named list of results
-  lst_result %>%
-    structure(., class = c("captured_condition", class(.)))
+  class(lst_result) <- c("captured_condition", class(lst_result))
+  lst_result
 }
 
 #' @rdname eval_capture_conditions
